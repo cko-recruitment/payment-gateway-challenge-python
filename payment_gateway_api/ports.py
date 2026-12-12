@@ -3,6 +3,7 @@
 from typing import Protocol
 from uuid import UUID
 
+from payment_gateway_api.domain.authorization import AuthorizationRequest, AuthorizationResult
 from payment_gateway_api.domain.models import Payment
 
 
@@ -20,3 +21,12 @@ class PaymentRepository(Protocol):
 
     async def get(self, payment_id: UUID) -> Payment | None:
         """Return the payment with this id, or None if no such payment exists."""
+
+
+class AcquiringBank(Protocol):
+    async def authorize(self, request: AuthorizationRequest) -> AuthorizationResult:
+        """Ask the bank to authorize the payment. Never retries.
+
+        Raises:
+            AcquiringBankError: no usable answer from the bank.
+        """
