@@ -38,4 +38,4 @@ COPY --from=deps /opt/venv /opt/venv
 COPY payment_gateway_api ./payment_gateway_api
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "payment_gateway_api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "--factory", "payment_gateway_api.app:create_app", "--host", "0.0.0.0", "--port", "8000"]
