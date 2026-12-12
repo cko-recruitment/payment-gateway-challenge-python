@@ -1,29 +1,9 @@
 import dataclasses
-from typing import Any
-from uuid import uuid4
 
 import pytest
 
-from payment_gateway_api.domain.models import (
-    CARD_LAST_FOUR_LENGTH,
-    Currency,
-    Payment,
-    PaymentStatus,
-)
-
-
-def make_payment(**overrides: Any) -> Payment:
-    fields: dict[str, Any] = {
-        "id": uuid4(),
-        "status": PaymentStatus.AUTHORIZED,
-        "card_last_four": "8877",
-        "expiry_month": 4,
-        "expiry_year": 2030,
-        "currency": Currency.GBP,
-        "amount": 1050,
-        "authorization_code": "0bb07405-6d44-4b50-a14f-7ae0beff13ad",
-    }
-    return Payment(**(fields | overrides))
+from payment_gateway_api.domain.models import CARD_LAST_FOUR_LENGTH, Payment, PaymentStatus
+from tests.factories import make_payment
 
 
 def test_status_values_are_the_api_strings() -> None:
