@@ -21,6 +21,16 @@ logs:
 test:
 	$(COMPOSE) run --rm --build test
 
+# Checks only, changes nothing: lint, formatting, types.
+.PHONY: lint
+lint:
+	$(COMPOSE) run --rm --build test sh -c "ruff check . && ruff format --check . && mypy"
+
+# Fixes what ruff can fix, then reformats.
+.PHONY: format
+format:
+	$(COMPOSE) run --rm --build test sh -c "ruff check --fix . && ruff format ."
+
 # Regenerates poetry.lock inside a container, after editing pyproject.toml.
 .PHONY: lock
 lock:

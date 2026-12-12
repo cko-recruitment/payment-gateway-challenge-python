@@ -13,6 +13,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest (>=9.2.0,<10.0.0)",
+    "ruff (>=0.17.7,<0.18.0)",
+    "mypy (>=2.4.1,<3.0.0)",
 ]
 
 [tool.poetry]
@@ -23,3 +25,29 @@ package-mode = false
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes: unused imports/variables, undefined names
+    "I",        # import sorting
+    "N",        # pep8 naming
+    "UP",       # pyupgrade: modern syntax for the target version
+    "B",        # bugbear: likely bugs
+    "SIM",      # simplifications
+    "ASYNC",    # blocking calls inside async code
+    "S",        # bandit: security
+    "RUF",      # ruff-specific
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is how pytest checks
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["payment_gateway_api", "tests"]
