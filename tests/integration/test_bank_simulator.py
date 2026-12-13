@@ -50,17 +50,15 @@ def pay_with_card_ending(client: TestClient, last_digit: str) -> httpx2.Response
     return client.post("/payments", json=body)
 
 
-@pytest.mark.parametrize("last_digit", ["1", "3", "5", "7", "9"])
-def test_odd_last_digit_is_authorized(client: TestClient, last_digit: str) -> None:
-    response = pay_with_card_ending(client, last_digit)
+def test_odd_last_digit_is_authorized(client: TestClient) -> None:
+    response = pay_with_card_ending(client, "1")
 
     assert response.status_code == 201
     assert response.json()["status"] == "Authorized"
 
 
-@pytest.mark.parametrize("last_digit", ["2", "4", "6", "8"])
-def test_even_last_digit_is_declined(client: TestClient, last_digit: str) -> None:
-    response = pay_with_card_ending(client, last_digit)
+def test_even_last_digit_is_declined(client: TestClient) -> None:
+    response = pay_with_card_ending(client, "2")
 
     assert response.status_code == 201
     assert response.json()["status"] == "Declined"

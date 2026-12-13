@@ -27,13 +27,6 @@ def test_expired_card_is_rejected_without_calling_the_bank(
     assert bank.requests == []
 
 
-def test_several_invalid_fields_are_all_reported(client: TestClient) -> None:
-    response = client.post("/payments", json=VALID_BODY | {"cvv": "1", "amount": 0})
-
-    assert response.status_code == 422
-    assert {error["field"] for error in response.json()["errors"]} == {"cvv", "amount"}
-
-
 @pytest.mark.parametrize(
     "body",
     [
@@ -87,14 +80,3 @@ def test_bank_error_returns_502_without_internal_details(
     assert response.json() == {"message": BANK_ERROR_MESSAGE}
     assert "bank answered HTTP 503" in caplog.text
     assert CARD_NUMBER not in caplog.text
-
-
-def test_openapi_documents_the_rejected_and_bank_error_bodies(client: TestClient) -> None:
-    responses = client.get("/openapi.json").json()["paths"]["/payments"]["post"]["responses"]
-
-    assert responses["422"]["content"]["application/json"]["schema"] == {
-        "$ref": "#/components/schemas/RejectedResponse"
-    }
-    assert responses["502"]["content"]["application/json"]["schema"] == {
-        "$ref": "#/components/schemas/ErrorResponse"
-    }

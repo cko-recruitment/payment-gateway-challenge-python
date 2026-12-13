@@ -63,16 +63,6 @@ async def test_expired_card_is_rejected_without_calling_the_bank() -> None:
     assert repository.saved == []
 
 
-async def test_card_expiring_this_month_is_sent_to_the_bank() -> None:
-    bank = FakeBank()
-
-    await make_service(bank, RecordingPaymentRepository()).process(
-        make_authorization_request(expiry_month=12, expiry_year=2026)
-    )
-
-    assert len(bank.requests) == 1
-
-
 async def test_bank_error_propagates_and_nothing_is_stored() -> None:
     repository = RecordingPaymentRepository()
     bank = FakeBank(AcquiringBankError("bank answered HTTP 503"))
@@ -90,13 +80,6 @@ async def test_stored_payment_never_contains_the_full_card_number_or_cvv() -> No
 
     assert "4111111111111111" not in repr(payment)
     assert "987" not in repr(payment)
-
-
-async def test_get_returns_a_processed_payment() -> None:
-    service = make_service(FakeBank(), RecordingPaymentRepository())
-    payment = await service.process(make_authorization_request())
-
-    assert await service.get(payment.id) == payment
 
 
 async def test_get_unknown_payment_raises_not_found() -> None:

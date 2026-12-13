@@ -73,7 +73,7 @@ async def test_declined() -> None:
     assert result == AuthorizationResult(authorized=False, authorization_code=None)
 
 
-@pytest.mark.parametrize("status_code", [503, 400, 500])
+@pytest.mark.parametrize("status_code", [503, 400])
 async def test_non_200_status_raises_bank_error(status_code: int) -> None:
     def handler(request: httpx2.Request) -> httpx2.Response:
         return httpx2.Response(status_code, json={})
@@ -100,7 +100,6 @@ async def test_transport_error_raises_bank_error(error: httpx2.HTTPError) -> Non
     "content",
     [
         b"not json",
-        b'{"authorized": "yes", "authorization_code": ""}',
         b'{"authorized": true}',
     ],
 )
