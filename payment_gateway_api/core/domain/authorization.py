@@ -1,8 +1,8 @@
 from dataclasses import dataclass, field
 from typing import Final
 
-from payment_gateway_api.domain.models import Currency
-from payment_gateway_api.domain.validation import is_ascii_digits
+from payment_gateway_api.core.domain.models import Currency
+from payment_gateway_api.core.domain.validation import is_ascii_digits
 
 CARD_NUMBER_MIN_LENGTH: Final = 14
 CARD_NUMBER_MAX_LENGTH: Final = 19

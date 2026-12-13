@@ -8,8 +8,8 @@ from payment_gateway_api.api.schemas import (
     ProcessPaymentRequest,
     RejectedResponse,
 )
-from payment_gateway_api.domain.errors import PaymentNotFoundError
-from payment_gateway_api.service import PaymentService
+from payment_gateway_api.core.domain.errors import PaymentNotFoundError
+from payment_gateway_api.core.service import PaymentService
 
 
 def create_payments_router(service: PaymentService) -> APIRouter:

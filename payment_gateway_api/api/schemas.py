@@ -3,14 +3,14 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
-from payment_gateway_api.domain.authorization import (
+from payment_gateway_api.core.domain.authorization import (
     CARD_NUMBER_MAX_LENGTH,
     CARD_NUMBER_MIN_LENGTH,
     CVV_MAX_LENGTH,
     CVV_MIN_LENGTH,
     AuthorizationRequest,
 )
-from payment_gateway_api.domain.models import Currency, Payment, PaymentStatus
+from payment_gateway_api.core.domain.models import Currency, Payment, PaymentStatus
 
 # [0-9] and not \d: \d also matches non-ASCII digits.
 CARD_NUMBER_PATTERN: Final = rf"^[0-9]{{{CARD_NUMBER_MIN_LENGTH},{CARD_NUMBER_MAX_LENGTH}}}$"

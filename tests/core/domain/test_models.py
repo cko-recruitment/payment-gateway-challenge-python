@@ -1,6 +1,6 @@
 import pytest
 
-from payment_gateway_api.domain.models import CARD_LAST_FOUR_LENGTH, PaymentStatus
+from payment_gateway_api.core.domain.models import CARD_LAST_FOUR_LENGTH, PaymentStatus
 from tests.factories import make_payment
 
 

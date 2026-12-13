@@ -3,8 +3,8 @@ from typing import Final
 import httpx2
 from pydantic import BaseModel, ConfigDict, ValidationError
 
-from payment_gateway_api.domain.authorization import AuthorizationRequest, AuthorizationResult
-from payment_gateway_api.domain.errors import AcquiringBankError
+from payment_gateway_api.core.domain.authorization import AuthorizationRequest, AuthorizationResult
+from payment_gateway_api.core.domain.errors import AcquiringBankError
 
 PAYMENTS_PATH: Final = "/payments"
 

@@ -1,7 +1,7 @@
 from payment_gateway_api.adapters.in_memory_repository import InMemoryPaymentRepository
-from payment_gateway_api.domain.authorization import AuthorizationRequest, AuthorizationResult
-from payment_gateway_api.domain.errors import AcquiringBankError
-from payment_gateway_api.domain.models import Payment
+from payment_gateway_api.core.domain.authorization import AuthorizationRequest, AuthorizationResult
+from payment_gateway_api.core.domain.errors import AcquiringBankError
+from payment_gateway_api.core.domain.models import Payment
 
 AUTH_CODE = "0bb07405-6d44-4b50-a14f-7ae0beff13ad"
 AUTHORIZED = AuthorizationResult(authorized=True, authorization_code=AUTH_CODE)

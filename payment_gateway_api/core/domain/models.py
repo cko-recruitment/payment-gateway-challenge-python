@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import Final
 from uuid import UUID
 
-from payment_gateway_api.domain.validation import is_ascii_digits
+from payment_gateway_api.core.domain.validation import is_ascii_digits
 
 # Only the last digits of the card number are kept
 CARD_LAST_FOUR_LENGTH: Final = 4

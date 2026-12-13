@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from payment_gateway_api.api.errors import BANK_ERROR_MESSAGE
 from payment_gateway_api.app import create_app
-from payment_gateway_api.domain.errors import AcquiringBankError
+from payment_gateway_api.core.domain.errors import AcquiringBankError
 from tests.api.test_payments import VALID_BODY
 from tests.fakes import FakeBank
 

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from payment_gateway_api.domain.models import Payment
+from payment_gateway_api.core.domain.models import Payment
 
 
 class InMemoryPaymentRepository:

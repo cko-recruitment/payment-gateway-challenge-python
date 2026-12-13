@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from payment_gateway_api.api.schemas import ErrorResponse, RejectedResponse, RejectionDetail
-from payment_gateway_api.domain.errors import (
+from payment_gateway_api.core.domain.errors import (
     AcquiringBankError,
     PaymentNotFoundError,
     PaymentRejectedError,

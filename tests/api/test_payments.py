@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from payment_gateway_api.app import create_app
-from payment_gateway_api.domain.models import Currency
+from payment_gateway_api.core.domain.models import Currency
 from tests.fakes import AUTH_CODE, DECLINED, FakeBank
 
 VALID_BODY: dict[str, Any] = {

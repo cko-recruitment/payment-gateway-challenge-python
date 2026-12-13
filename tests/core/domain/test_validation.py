@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from payment_gateway_api.domain.validation import is_ascii_digits, is_card_expired
+from payment_gateway_api.core.domain.validation import is_ascii_digits, is_card_expired
 
 TODAY = date(2026, 12, 12)
 

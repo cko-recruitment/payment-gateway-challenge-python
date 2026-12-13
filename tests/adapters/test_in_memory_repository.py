@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 
 from payment_gateway_api.adapters.in_memory_repository import InMemoryPaymentRepository
-from payment_gateway_api.ports import PaymentRepository
+from payment_gateway_api.core.ports import PaymentRepository
 from tests.factories import make_payment
 
 pytestmark = pytest.mark.anyio

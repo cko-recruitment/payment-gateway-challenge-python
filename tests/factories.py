@@ -1,8 +1,8 @@
 from typing import Any
 from uuid import uuid4
 
-from payment_gateway_api.domain.authorization import AuthorizationRequest
-from payment_gateway_api.domain.models import Currency, Payment, PaymentStatus
+from payment_gateway_api.core.domain.authorization import AuthorizationRequest
+from payment_gateway_api.core.domain.models import Currency, Payment, PaymentStatus
 
 
 def make_authorization_request(**overrides: Any) -> AuthorizationRequest:

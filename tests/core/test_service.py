@@ -3,14 +3,14 @@ from uuid import uuid4
 
 import pytest
 
-from payment_gateway_api.domain.errors import (
+from payment_gateway_api.core.domain.errors import (
     AcquiringBankError,
     PaymentNotFoundError,
     PaymentRejectedError,
     RejectionReason,
 )
-from payment_gateway_api.domain.models import Currency, PaymentStatus
-from payment_gateway_api.service import PaymentService
+from payment_gateway_api.core.domain.models import Currency, PaymentStatus
+from payment_gateway_api.core.service import PaymentService
 from tests.factories import make_authorization_request
 from tests.fakes import AUTH_CODE, DECLINED, FakeBank, RecordingPaymentRepository
 

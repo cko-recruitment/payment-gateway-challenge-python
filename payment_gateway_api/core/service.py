@@ -4,15 +4,15 @@ from collections.abc import Callable
 from datetime import date
 from uuid import UUID, uuid4
 
-from payment_gateway_api.domain.authorization import AuthorizationRequest
-from payment_gateway_api.domain.errors import (
+from payment_gateway_api.core.domain.authorization import AuthorizationRequest
+from payment_gateway_api.core.domain.errors import (
     PaymentNotFoundError,
     PaymentRejectedError,
     RejectionReason,
 )
-from payment_gateway_api.domain.models import CARD_LAST_FOUR_LENGTH, Payment, PaymentStatus
-from payment_gateway_api.domain.validation import is_card_expired
-from payment_gateway_api.ports import AcquiringBank, PaymentRepository
+from payment_gateway_api.core.domain.models import CARD_LAST_FOUR_LENGTH, Payment, PaymentStatus
+from payment_gateway_api.core.domain.validation import is_card_expired
+from payment_gateway_api.core.ports import AcquiringBank, PaymentRepository
 
 logger = logging.getLogger(__name__)
 

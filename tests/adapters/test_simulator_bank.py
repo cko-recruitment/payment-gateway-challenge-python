@@ -6,9 +6,9 @@ import httpx2
 import pytest
 
 from payment_gateway_api.adapters.simulator_bank import SimulatorBankClient
-from payment_gateway_api.domain.authorization import AuthorizationRequest, AuthorizationResult
-from payment_gateway_api.domain.errors import AcquiringBankError
-from payment_gateway_api.domain.models import Currency
+from payment_gateway_api.core.domain.authorization import AuthorizationRequest, AuthorizationResult
+from payment_gateway_api.core.domain.errors import AcquiringBankError
+from payment_gateway_api.core.domain.models import Currency
 
 pytestmark = pytest.mark.anyio
 

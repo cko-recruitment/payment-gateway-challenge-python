@@ -1,6 +1,6 @@
 import pytest
 
-from payment_gateway_api.domain.authorization import (
+from payment_gateway_api.core.domain.authorization import (
     CARD_NUMBER_MAX_LENGTH,
     CARD_NUMBER_MIN_LENGTH,
 )

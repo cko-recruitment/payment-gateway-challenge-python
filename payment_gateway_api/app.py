@@ -8,8 +8,8 @@ from payment_gateway_api.adapters.in_memory_repository import InMemoryPaymentRep
 from payment_gateway_api.api.errors import register_error_handlers
 from payment_gateway_api.api.middleware import register_request_context
 from payment_gateway_api.api.routes import create_payments_router
-from payment_gateway_api.ports import AcquiringBank
-from payment_gateway_api.service import PaymentService
+from payment_gateway_api.core.ports import AcquiringBank
+from payment_gateway_api.core.service import PaymentService
 
 
 def create_app(
