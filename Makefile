@@ -21,6 +21,12 @@ logs:
 test:
 	$(COMPOSE) run --rm --build test
 
+# Runs the tests marked `integration` against the real bank simulator.
+.PHONY: test-integration
+test-integration:
+	$(COMPOSE) up -d bank_simulator
+	$(COMPOSE) run --rm --build -e BANK_BASE_URL=http://bank_simulator:8080 test pytest -m integration
+
 # Checks only, changes nothing: lint, formatting, types.
 .PHONY: lint
 lint:
