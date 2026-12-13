@@ -155,5 +155,7 @@ The short version; [docs/decisions.md](docs/decisions.md) explains each one, wit
 - **Merchant authentication** (API keys), and each merchant only sees its own payments.
 - **The `request_id` in error bodies**, as Checkout does, so the merchant can quote it even without reading the headers.
 - **Metrics and tracing** (OpenTelemetry), alerts on the bank error rate and latency, and a readiness check.
-- **PCI DSS scope**: TLS everywhere, card data encrypted or tokenized as soon as it enters the system, and limited access to the services that see it.
+- **PCI DSS scope**. This project follows the direct API model: the merchant's backend sends the card data to `POST /payments`, so both the merchant and the gateway are fully in scope. In production:
+  - **tokenized collection on the merchant side**: card fields hosted by the gateway send the card straight from the browser to the gateway, which returns a token; the merchant's backend only sends that token and leaves most of the scope. The gateway still receives the card;
+  - **protection inside the gateway**: only a small isolated service (a card vault) handles the card number, encrypts it and replaces it with a token, so the rest of the gateway only sees tokens. The CVV is never kept after the authorization. TLS everywhere, and restricted access to the vault.
 - **Rate limiting**, and a circuit breaker on the bank client so that a failing bank does not exhaust the gateway.
