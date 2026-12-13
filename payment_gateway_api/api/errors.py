@@ -16,7 +16,12 @@ from payment_gateway_api.core.domain.errors import (
 
 logger = logging.getLogger(__name__)
 
-BANK_ERROR_MESSAGE = "The acquiring bank gave no usable answer. No payment was recorded."
+# The gateway stores nothing, but after a timeout or an unreadable reply the bank
+# may still have authorized the payment: never tell the merchant it did not happen.
+BANK_ERROR_MESSAGE = (
+    "The payment outcome could not be confirmed: the bank may have authorized it. "
+    "Do not retry automatically; contact support with the X-Request-ID of this response."
+)
 PAYMENT_NOT_FOUND_MESSAGE = "Payment not found"
 
 

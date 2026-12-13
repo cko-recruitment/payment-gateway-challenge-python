@@ -64,7 +64,7 @@ All fields are required, integers must be JSON integers (`"1050"` is refused), a
 |---|---|---|
 | Authorized or Declined | `201` | the payment, see below |
 | Rejected (invalid request) | `422` | `{"status": "Rejected", "errors": [{"field": "cvv", "message": "String should match pattern '^[0-9]{3,4}$'"}]}` |
-| The bank gave no usable answer | `502` | `{"message": "The acquiring bank gave no usable answer. No payment was recorded."}` |
+| The outcome could not be confirmed | `502` | `{"message": "The payment outcome could not be confirmed: the bank may have authorized it. Do not retry automatically; contact support with the X-Request-ID of this response."}` |
 
 ```json
 {
@@ -127,13 +127,13 @@ Every error is turned into its HTTP response in one place, `api/errors.py`.
 ## Decisions and assumptions
 
 - **Rejected is not a stored status.** A rejected request is answered with `422` and the bank is not called, so no payment exists. Only Authorized and Declined payments are stored and can be retrieved.
-- **A declined payment is a `201`.** The bank refusing a card is a normal outcome, not a client error: the payment is created and can be retrieved.
+- **A declined payment is a `201`.** `Declined` means the bank explicitly refused the card. It is a normal outcome, not a client error: the payment is created and can be retrieved.
 - **Validation happens twice.** The API schema checks the request, and the domain objects enforce the same rules in their constructors, from shared constants. An invalid object cannot exist in the domain.
 - **A card is valid until the end of its expiry month**, checked against today's date in UTC.
 - **The amount must be strictly positive.** The challenge only says "integer"; a zero or negative payment makes no sense here.
 - **Three currencies** (USD, GBP, EUR), as the challenge allows at most three.
-- **The bank call is never retried.** It is not idempotent, so a retry could charge the card twice. Any non-200 answer, timeout, connection error or unreadable reply gives `502` and nothing is stored.
-- **After a timeout, the real outcome is unknown.** The bank may have authorized the payment even though the gateway answered `502`. Production would need idempotency and reconciliation, see below.
+- **The bank call is never retried.** It is not idempotent, so a retry could charge the card twice. Any non-200 answer, timeout, connection error or unreadable reply gives `502`, and nothing is stored by the gateway.
+- **`502` means the outcome could not be confirmed, not that the payment failed.** After a timeout or an unreadable reply, the bank may have authorized the payment. The message says so, and tells the merchant not to retry automatically, since nothing protects against a duplicate charge, and to contact support with the `X-Request-ID`. Support can find the request in the logs, but the real outcome needs a reconciliation with the bank: production would add idempotency and reconciliation, see below.
 - **A malformed payment id gives `404`, not `422`.** Checkout's own API documents only `200`, `401`, `403`, `404` and `429` for this route: an id that is not a UUID simply matches no payment.
 - **The card number and the CVV are never stored, logged or returned.** The payment keeps only the last four digits. The `422` body is built from field names and messages only: FastAPI's default would echo the values received, card number included. Tests check the responses and the logs.
 - **The bank's authorization code is stored but not returned**: the merchant does not need it.
