@@ -47,24 +47,17 @@ The repository also has a VS Code Dev Container (`.devcontainer/`), so the edito
 
 ## API
 
-### `POST /payments`
+Two routes. The full request and response schemas, with examples, are in the interactive documentation at http://localhost:8000/docs.
 
-| Field | Type | Rule |
+| Route | Status | Meaning |
 |---|---|---|
-| `card_number` | string | 14 to 19 digits |
-| `expiry_month` | integer | 1 to 12 |
-| `expiry_year` | integer | with `expiry_month`, not in the past |
-| `currency` | string | `USD`, `GBP` or `EUR` |
-| `amount` | integer | strictly positive, in minor currency units: `1050` is 10.50 |
-| `cvv` | string | 3 or 4 digits |
+| `POST /payments` | `201` | the bank answered: the payment is `Authorized` or `Declined` (an explicit refusal), stored and returned |
+| `POST /payments` | `422` | the request is invalid or the card has expired: `{"status": "Rejected", "errors": [{"field", "message"}]}`; the bank is not called and no payment is created |
+| `POST /payments` | `502` | the outcome could not be confirmed: the bank may have authorized the payment, so the merchant must not retry automatically |
+| `GET /payments/{id}` | `200` | the payment, as returned when it was created |
+| `GET /payments/{id}` | `404` | no payment has this id, or the id is not a UUID |
 
-All fields are required, integers must be JSON integers (`"1050"` is refused), and unknown fields are refused.
-
-| Outcome | Status | Body |
-|---|---|---|
-| Authorized or Declined | `201` | the payment, see below |
-| Rejected (invalid request) | `422` | `{"status": "Rejected", "errors": [{"field": "cvv", "message": "String should match pattern '^[0-9]{3,4}$'"}]}` |
-| The outcome could not be confirmed | `502` | `{"message": "The payment outcome could not be confirmed: the bank may have authorized it. Do not retry automatically; contact support with the X-Request-ID of this response."}` |
+A payment, with only the last four digits of the card:
 
 ```json
 {
@@ -77,10 +70,6 @@ All fields are required, integers must be JSON integers (`"1050"` is refused), a
   "amount": 1050
 }
 ```
-
-### `GET /payments/{id}`
-
-`200` with the same body as above, or `404` `{"message": "Payment not found"}`.
 
 Every response carries an `X-Request-ID` header. The same id is on every log line written while serving the request, so a merchant can quote it to support.
 
