@@ -1,5 +1,5 @@
 import json
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 
 import httpx2
@@ -26,7 +26,7 @@ Handler = Callable[[httpx2.Request], httpx2.Response]
 
 
 @asynccontextmanager
-async def simulator(handler: Handler) -> AsyncIterator[SimulatorBankClient]:
+async def simulator(handler: Handler) -> AsyncGenerator[SimulatorBankClient]:
     transport = httpx2.MockTransport(handler)
     async with httpx2.AsyncClient(transport=transport, base_url="http://bank") as http_client:
         yield SimulatorBankClient(http_client)
