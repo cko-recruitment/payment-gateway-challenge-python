@@ -85,6 +85,9 @@ def test_invalid_body_is_refused_without_calling_the_bank(
     response = client.post("/payments", json=VALID_BODY | changes)
 
     assert response.status_code == 422
+    [field] = changes
+    assert response.json()["status"] == "Rejected"
+    assert [error["field"] for error in response.json()["errors"]] == [field]
     assert bank.requests == []
 
 
@@ -92,5 +95,11 @@ def test_invalid_body_is_refused_without_calling_the_bank(
 def test_missing_field_is_refused(client: TestClient, bank: FakeBank, missing: str) -> None:
     body = {key: value for key, value in VALID_BODY.items() if key != missing}
 
-    assert client.post("/payments", json=body).status_code == 422
+    response = client.post("/payments", json=body)
+
+    assert response.status_code == 422
+    assert response.json() == {
+        "status": "Rejected",
+        "errors": [{"field": missing, "message": "Field required"}],
+    }
     assert bank.requests == []

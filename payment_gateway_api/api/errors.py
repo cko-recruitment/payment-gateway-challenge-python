@@ -1,0 +1,57 @@
+"""Translates domain and validation errors into HTTP responses, in one place."""
+
+import logging
+from collections.abc import Sequence
+
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from payment_gateway_api.api.schemas import ErrorResponse, RejectedResponse, RejectionDetail
+from payment_gateway_api.domain.errors import AcquiringBankError, PaymentRejectedError
+
+logger = logging.getLogger(__name__)
+
+BANK_ERROR_MESSAGE = "The acquiring bank gave no usable answer. No payment was recorded."
+
+
+def register_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(RequestValidationError)
+    async def on_invalid_request(_request: Request, error: RequestValidationError) -> JSONResponse:
+        # Built from `loc` and `msg` only: FastAPI's default body also returns
+        # `input`, the value received, which can be the card number or the CVV.
+        details = [
+            RejectionDetail(field=_field_name(detail["loc"]), message=detail["msg"])
+            for detail in error.errors()
+        ]
+        return _rejected(details)
+
+    @app.exception_handler(PaymentRejectedError)
+    async def on_rejected(_request: Request, error: PaymentRejectedError) -> JSONResponse:
+        details = [
+            RejectionDetail(field=reason.field, message=reason.message) for reason in error.reasons
+        ]
+        return _rejected(details)
+
+    @app.exception_handler(AcquiringBankError)
+    async def on_bank_error(_request: Request, error: AcquiringBankError) -> JSONResponse:
+        logger.warning("acquiring bank error: %s", error)
+        return JSONResponse(
+            ErrorResponse(message=BANK_ERROR_MESSAGE).model_dump(),
+            status_code=status.HTTP_502_BAD_GATEWAY,
+        )
+
+
+def _rejected(details: list[RejectionDetail]) -> JSONResponse:
+    return JSONResponse(
+        RejectedResponse(errors=details).model_dump(),
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+    )
+
+
+def _field_name(location: Sequence[str | int]) -> str:
+    # ("body", "cvv") -> "cvv". The location is just ("body",) when the body is
+    # missing or not an object, and ("body", 35) when the JSON is malformed at
+    # character 35: the whole body is then reported.
+    names = [part for part in location[1:] if isinstance(part, str)]
+    return ".".join(names) or str(location[0])

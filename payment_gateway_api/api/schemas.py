@@ -1,4 +1,4 @@
-from typing import Annotated, Final, Self
+from typing import Annotated, Final, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
@@ -66,3 +66,28 @@ class PaymentResponse(BaseModel):
             currency=payment.currency,
             amount=payment.amount,
         )
+
+
+class RejectionDetail(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    field: str
+    message: str
+
+
+class RejectedResponse(BaseModel):
+    """422: the request was invalid; the bank was not called and nothing was stored.
+
+    Never echoes the values received, only the field names.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    status: Literal["Rejected"] = "Rejected"
+    errors: list[RejectionDetail]
+
+
+class ErrorResponse(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    message: str

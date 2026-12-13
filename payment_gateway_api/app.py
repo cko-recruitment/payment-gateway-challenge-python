@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 from fastapi import FastAPI
 
 from payment_gateway_api.adapters.in_memory_repository import InMemoryPaymentRepository
+from payment_gateway_api.api.errors import register_error_handlers
 from payment_gateway_api.api.routes import create_payments_router
 from payment_gateway_api.ports import AcquiringBank
 from payment_gateway_api.service import PaymentService
@@ -36,6 +37,7 @@ def create_app(
     async def ping() -> dict[str, str]:
         return {"app": "payment-gateway-api"}
 
+    register_error_handlers(app)
     app.include_router(create_payments_router(service))
     return app
 
