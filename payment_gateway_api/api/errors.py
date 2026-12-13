@@ -8,11 +8,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from payment_gateway_api.api.schemas import ErrorResponse, RejectedResponse, RejectionDetail
-from payment_gateway_api.domain.errors import AcquiringBankError, PaymentRejectedError
+from payment_gateway_api.domain.errors import (
+    AcquiringBankError,
+    PaymentNotFoundError,
+    PaymentRejectedError,
+)
 
 logger = logging.getLogger(__name__)
 
 BANK_ERROR_MESSAGE = "The acquiring bank gave no usable answer. No payment was recorded."
+PAYMENT_NOT_FOUND_MESSAGE = "Payment not found"
 
 
 def register_error_handlers(app: FastAPI) -> None:
@@ -36,10 +41,15 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AcquiringBankError)
     async def on_bank_error(_request: Request, error: AcquiringBankError) -> JSONResponse:
         logger.warning("acquiring bank error: %s", error)
-        return JSONResponse(
-            ErrorResponse(message=BANK_ERROR_MESSAGE).model_dump(),
-            status_code=status.HTTP_502_BAD_GATEWAY,
-        )
+        return _error(status.HTTP_502_BAD_GATEWAY, BANK_ERROR_MESSAGE)
+
+    @app.exception_handler(PaymentNotFoundError)
+    async def on_not_found(_request: Request, _exception: PaymentNotFoundError) -> JSONResponse:
+        return _error(status.HTTP_404_NOT_FOUND, PAYMENT_NOT_FOUND_MESSAGE)
+
+
+def _error(status_code: int, message: str) -> JSONResponse:
+    return JSONResponse(ErrorResponse(message=message).model_dump(), status_code=status_code)
 
 
 def _rejected(details: list[RejectionDetail]) -> JSONResponse:

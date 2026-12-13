@@ -106,4 +106,4 @@ async def test_get_unknown_payment_raises_not_found() -> None:
     with pytest.raises(PaymentNotFoundError) as raised:
         await service.get(unknown_id)
 
-    assert raised.value.payment_id == unknown_id
+    assert raised.value.payment_id == str(unknown_id)

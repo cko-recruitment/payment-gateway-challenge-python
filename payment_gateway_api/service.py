@@ -67,5 +67,5 @@ class PaymentService:
         """
         payment = await self._repository.get(payment_id)
         if payment is None:
-            raise PaymentNotFoundError(payment_id)
+            raise PaymentNotFoundError(str(payment_id))
         return payment

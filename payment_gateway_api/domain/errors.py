@@ -1,6 +1,5 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from uuid import UUID
 
 
 class AcquiringBankError(Exception):
@@ -22,6 +21,8 @@ class PaymentRejectedError(Exception):
 
 
 class PaymentNotFoundError(Exception):
-    def __init__(self, payment_id: UUID) -> None:
+    """No payment has this id. The id is kept as received: it may not be well formed."""
+
+    def __init__(self, payment_id: str) -> None:
         super().__init__(f"payment {payment_id} not found")
         self.payment_id = payment_id
