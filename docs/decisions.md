@@ -75,7 +75,7 @@ Each choice made while building the gateway, with the reason behind it, the alte
 - **Decision**: the full card number and the CVV are never stored, logged or returned. The payment keeps only the last four digits. The `422` body is built from field names and messages only.
 - **Why**: PCI DSS. FastAPI's default validation error echoes the value received, which can be the CVV or the card number, or the whole body when a field is missing.
 - **Alternatives**: keeping FastAPI's default error body, which leaks card data.
-- **Consequences**: the domain request hides both fields from its `repr`. Tests check that the card number and the CVV never appear in responses or logs. The bank's authorization code is stored but not returned: the merchant does not need it. This project follows the direct API model, where the merchant's backend sends the card data in clear to the gateway: that is what makes these guarantees essential. Tokenized collection would keep the card away from the merchant's backend, but the gateway would still receive it (see the README's production section).
+- **Consequences**: the domain request hides both fields from its `repr`. Tests check that the card number and the CVV never appear in responses or logs. The bank's authorization code is stored but not returned: the merchant does not need it. This project follows the direct API model, where the merchant's backend sends the full card details in the request body to the gateway (over HTTPS in production; the local setup uses plain HTTP): that is what makes these guarantees essential. Tokenized collection can reduce the exposure of the merchant's backend, but the gateway still receives the card (see the README's production section).
 
 ## 10. JSON logs and a generated request id
 
