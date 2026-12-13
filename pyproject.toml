@@ -9,6 +9,7 @@ dependencies = [
     "uvicorn[standard] (>=0.56.0,<0.57.0)",
     "httpx2 (>=2.18.1,<3.0.0)",
     "pydantic (>=2.14.4,<3.0.0)",
+    "pydantic-settings (>=2.16.4,<3.0.0)",
 ]
 
 [dependency-groups]
@@ -53,3 +54,4 @@ select = [
 python_version = "3.14"
 strict = true
 files = ["payment_gateway_api", "tests"]
+plugins = ["pydantic.mypy"]  # understands pydantic model constructors
