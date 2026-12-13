@@ -38,4 +38,5 @@ COPY --from=deps /opt/venv /opt/venv
 COPY payment_gateway_api ./payment_gateway_api
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "payment_gateway_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --no-access-log: the app logs each request itself, as JSON and with its request id.
+CMD ["uvicorn", "payment_gateway_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

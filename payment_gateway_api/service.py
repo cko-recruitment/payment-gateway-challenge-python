@@ -1,3 +1,5 @@
+import logging
+import time
 from collections.abc import Callable
 from datetime import date
 from uuid import UUID, uuid4
@@ -11,6 +13,8 @@ from payment_gateway_api.domain.errors import (
 from payment_gateway_api.domain.models import CARD_LAST_FOUR_LENGTH, Payment, PaymentStatus
 from payment_gateway_api.domain.validation import is_card_expired
 from payment_gateway_api.ports import AcquiringBank, PaymentRepository
+
+logger = logging.getLogger(__name__)
 
 
 class PaymentService:
@@ -44,7 +48,9 @@ class PaymentService:
                 [RejectionReason(field="expiry_year", message="the card has expired")]
             )
 
+        started = time.perf_counter()
         result = await self._bank.authorize(request)
+        bank_latency_ms = round((time.perf_counter() - started) * 1000)
 
         payment = Payment(
             id=uuid4(),
@@ -57,6 +63,14 @@ class PaymentService:
             authorization_code=result.authorization_code,
         )
         await self._repository.save(payment)
+        logger.info(
+            "payment processed",
+            extra={
+                "payment_id": str(payment.id),
+                "status": payment.status.value,
+                "bank_latency_ms": bank_latency_ms,
+            },
+        )
         return payment
 
     async def get(self, payment_id: UUID) -> Payment:

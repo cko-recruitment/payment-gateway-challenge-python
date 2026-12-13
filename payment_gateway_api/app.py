@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from payment_gateway_api.adapters.in_memory_repository import InMemoryPaymentRepository
 from payment_gateway_api.api.errors import register_error_handlers
+from payment_gateway_api.api.middleware import register_request_context
 from payment_gateway_api.api.routes import create_payments_router
 from payment_gateway_api.ports import AcquiringBank
 from payment_gateway_api.service import PaymentService
@@ -33,10 +34,12 @@ def create_app(
 
     app = FastAPI(title="Payment Gateway API", lifespan=lifespan)
 
-    @app.get("/")
-    async def ping() -> dict[str, str]:
-        return {"app": "payment-gateway-api"}
+    @app.get("/health")
+    async def health() -> dict[str, str]:
+        """Liveness: the process answers. The bank is not checked."""
+        return {"status": "ok"}
 
+    register_request_context(app)
     register_error_handlers(app)
     app.include_router(create_payments_router(service))
     return app

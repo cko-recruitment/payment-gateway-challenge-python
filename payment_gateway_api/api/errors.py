@@ -53,6 +53,8 @@ def _error(status_code: int, message: str) -> JSONResponse:
 
 
 def _rejected(details: list[RejectionDetail]) -> JSONResponse:
+    # Field names only, never the values received.
+    logger.info("request rejected", extra={"fields": [detail.field for detail in details]})
     return JSONResponse(
         RejectedResponse(errors=details).model_dump(),
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
