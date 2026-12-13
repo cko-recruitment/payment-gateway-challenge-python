@@ -5,6 +5,8 @@ from enum import StrEnum
 from typing import Final
 from uuid import UUID
 
+from payment_gateway_api.domain.validation import is_ascii_digits
+
 # Only the last digits of the card number are kept
 CARD_LAST_FOUR_LENGTH: Final = 4
 
@@ -45,7 +47,9 @@ class Payment:
     authorization_code: str | None  # set by the bank when authorized
 
     def __post_init__(self) -> None:
-        if len(self.card_last_four) != CARD_LAST_FOUR_LENGTH or not self.card_last_four.isdigit():
+        if len(self.card_last_four) != CARD_LAST_FOUR_LENGTH or not is_ascii_digits(
+            self.card_last_four
+        ):
             raise ValueError(f"card_last_four must be exactly {CARD_LAST_FOUR_LENGTH} digits")
         if self.status is PaymentStatus.AUTHORIZED and self.authorization_code is None:
             raise ValueError("an authorized payment requires an authorization code")

@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from payment_gateway_api.domain.validation import is_card_expired
+from payment_gateway_api.domain.validation import is_ascii_digits, is_card_expired
 
 TODAY = date(2026, 12, 12)
 
@@ -36,3 +36,20 @@ def test_card_is_valid_on_the_last_day_of_its_expiry_month() -> None:
 def test_invalid_expiry_month_raises(expiry_month: int) -> None:
     with pytest.raises(ValueError, match="between 1 and 12"):
         is_card_expired(expiry_month=expiry_month, expiry_year=2030, today=TODAY)
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("0123456789", True),
+        ("", False),
+        ("12a", False),
+        ("12 3", False),
+        ("-12", False),
+        ("٨٨٧٧", False),  # Arabic-Indic digits: str.isdigit() is True
+        ("\uff18\uff18", False),  # fullwidth digits, written escaped: they look like 8
+        ("²", False),  # superscript
+    ],
+)
+def test_is_ascii_digits(value: str, expected: bool) -> None:
+    assert is_ascii_digits(value) is expected

@@ -24,7 +24,7 @@ def test_payment_never_holds_full_card_number_or_cvv() -> None:
     assert field_names.isdisjoint({"card_number", "cvv"})
 
 
-@pytest.mark.parametrize("last_four", ["887", "88770", "88a7", ""])
+@pytest.mark.parametrize("last_four", ["887", "88770", "88a7", "", "٨٨٧٧"])
 def test_card_last_four_must_be_four_digits(last_four: str) -> None:
     with pytest.raises(ValueError, match=f"{CARD_LAST_FOUR_LENGTH} digits"):
         make_payment(card_last_four=last_four)

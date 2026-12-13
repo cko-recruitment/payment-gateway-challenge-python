@@ -1,6 +1,15 @@
 from datetime import date
 
 
+def is_ascii_digits(value: str) -> bool:
+    """Tell whether `value` is non-empty and made of 0-9 only.
+
+    str.isdigit() alone is not enough: it also accepts non-ASCII digits such
+    as "٨" (Arabic-Indic) or "²" (superscript).
+    """
+    return value.isascii() and value.isdigit()
+
+
 def is_card_expired(*, expiry_month: int, expiry_year: int, today: date) -> bool:
     """Tell whether the card has expired on `today`.
 
