@@ -1,7 +1,21 @@
 from typing import Any
 from uuid import uuid4
 
+from payment_gateway_api.domain.authorization import AuthorizationRequest
 from payment_gateway_api.domain.models import Currency, Payment, PaymentStatus
+
+
+def make_authorization_request(**overrides: Any) -> AuthorizationRequest:
+    """Return a valid request (card valid until 04/2030); keyword arguments replace fields."""
+    fields: dict[str, Any] = {
+        "card_number": "2222405343248877",
+        "expiry_month": 4,
+        "expiry_year": 2030,
+        "currency": Currency.GBP,
+        "amount": 1050,
+        "cvv": "123",
+    }
+    return AuthorizationRequest(**(fields | overrides))
 
 
 def make_payment(**overrides: Any) -> Payment:
